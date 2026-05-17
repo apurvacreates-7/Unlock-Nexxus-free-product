@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Unlock the Vault · NEXXUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+
+  :root {
+    --navy: #0A1F44;
+    --navy-deep: #061533;
+    --navy-up: #14305f;
+    --silver: #C8D1DC;
+    --silver-bright: #E8EDF4;
+    --blue: #8FB8E8;
+    --blue-deep: #4f7bb8;
+    --warn: #d49a78;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 28%, #1a3672 0%, #0A1F44 42%, #061533 78%, #03091e 100%);
+    color: var(--silver);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 300;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  /* Subtle starfield */
+  body::before {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 18%, rgba(143,184,232,0.35), transparent 50%),
+      radial-gradient(1px 1px at 82% 24%, rgba(232,237,244,0.22), transparent 50%),
+      radial-gradient(1px 1px at 35% 78%, rgba(143,184,232,0.22), transparent 50%),
+      radial-gradient(1px 1px at 68% 88%, rgba(200,209,220,0.18), transparent 50%),
+      radial-gradient(1px 1px at 18% 62%, rgba(143,184,232,0.18), transparent 50%),
+      radial-gradient(1px 1px at 92% 70%, rgba(232,237,244,0.16), transparent 50%);
+    opacity: 0.95;
+  }
+
+  /* Vignette */
+  body::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(3,9,30,0.5) 100%);
+  }
+
+  /* Wordmark */
+  .wordmark {
+    position: absolute;
+    top: max(env(safe-area-inset-top), 22px);
+    left: 50%; transform: translateX(-50%);
+    z-index: 20;
+    text-align: center;
+  }
+  .wordmark .name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 200;
+    font-size: 17px;
+    letter-spacing: 0.62em;
+    color: var(--silver-bright);
+    padding-left: 0.62em;
+  }
+  .wordmark .rule {
+    width: 32px; height: 1px;
+    margin: 9px auto 0;
+    background: linear-gradient(to right, transparent, var(--blue), transparent);
+  }
+  .wordmark .tagline {
+    margin-top: 8px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--blue);
+    opacity: 0.75;
+  }
+
+  /* Sound toggle */
+  .sound-toggle {
+    position: absolute;
+    top: max(env(safe-area-inset-top), 22px);
+    right: 18px;
+    z-index: 20;
+    background: rgba(143,184,232,0.08);
+    border: 1px solid rgba(143,184,232,0.22);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    cursor: pointer;
+    color: var(--silver);
+    transition: background 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .sound-toggle:hover, .sound-toggle.on {
+    background: rgba(143,184,232,0.18);
+    border-color: rgba(143,184,232,0.55);
+    color: var(--silver-bright);
+  }
+  .sound-toggle svg { width: 16px; height: 16px; }
+
+  /* Stage layout */
+  .stage {
+    position: absolute; inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 110px 16px max(env(safe-area-inset-bottom), 28px);
+    gap: 24px;
+  }
+
+  /* Prompt above vault */
+  .prompt {
+    text-align: center;
+    min-height: 56px;
+    transition: opacity 0.5s;
+  }
+  .prompt .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--blue);
+    opacity: 0.8;
+  }
+  .prompt .head {
+    margin-top: 8px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--silver-bright);
+  }
+
+  /* Vault wrapper */
+  .vault-wrap {
+    position: relative;
+    width: min(92vw, 480px);
+    max-height: 60vh;
+    aspect-ratio: 1;
+    --w: min(92vw, 480px);
+    flex: 0 0 auto;
+  }
+  @media (max-height: 760px) {
+    .vault-wrap { width: min(82vw, 430px); --w: min(82vw, 430px); }
+  }
+  @media (max-height: 640px) {
+    .vault-wrap { width: min(70vw, 380px); --w: min(70vw, 380px); }
+  }
+
+  .vault-wrap.shaking { animation: vaultShake 0.6s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes vaultShake {
+    10%, 90% { transform: translateX(-3px); }
+    20%, 80% { transform: translateX(5px); }
+    30%, 50%, 70% { transform: translateX(-9px) rotate(-0.5deg); }
+    40%, 60% { transform: translateX(9px) rotate(0.5deg); }
+  }
+
+  /* Outer bezel — metallic ring */
+  .bezel {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 22%, rgba(255,255,255,0.18), transparent 38%),
+      conic-gradient(
+        from 220deg,
+        #2a4a8c 0deg,
+        #4a73b8 40deg,
+        #1a3168 110deg,
+        #0a1f44 180deg,
+        #1a3168 240deg,
+        #4a73b8 300deg,
+        #2a4a8c 360deg
+      );
+    box-shadow:
+      inset 0 0 50px rgba(0,0,0,0.7),
+      inset 0 6px 16px rgba(232,237,244,0.15),
+      inset 0 -6px 16px rgba(0,0,0,0.45),
+      0 30px 90px rgba(0,0,0,0.6),
+      0 0 80px rgba(143,184,232,0.1);
+  }
+  .bezel::before, .bezel::after {
+    content: ""; position: absolute; border-radius: 50%;
+    pointer-events: none;
+  }
+  .bezel::before {
+    inset: 5px;
+    border: 1px solid rgba(232,237,244,0.25);
+    box-shadow: inset 0 0 1px rgba(0,0,0,0.4);
+  }
+  .bezel::after {
+    inset: 12px;
+    border: 1px solid rgba(143,184,232,0.15);
+    background: radial-gradient(circle at 50% 100%, rgba(0,0,0,0.4), transparent 50%);
+  }
+
+  /* Rivets around bezel */
+  .rivets {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .rivet {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f0f4fa, #8FB8E8 45%, #2a4a8c 85%);
+    box-shadow:
+      0 0 4px rgba(0,0,0,0.7),
+      inset 0 -1px 1px rgba(0,0,0,0.4);
+    margin: -3.5px 0 0 -3.5px;
+  }
+
+  /* Inner face — recessed disk */
+  .face {
+    position: absolute; inset: 22px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 32%, #1a3776 0%, #0a1f44 55%, #051028 100%);
+    box-shadow:
+      inset 0 0 35px rgba(0,0,0,0.75),
+      inset 0 8px 22px rgba(0,0,0,0.55),
+      inset 0 -2px 4px rgba(143,184,232,0.08);
+    overflow: hidden;
+  }
+
+  /* Engraved guide rings (concentric thin circles) */
+  .face::before, .face::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(143,184,232,0.1);
+    pointer-events: none;
+  }
+  .face::before { inset: 14%; }
+  .face::after { inset: 30%; }
+
+  /* === Dial rings === */
+  .ring-wrap {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ring-wrap.r1 { width: 84%; height: 84%; --label-r: calc(var(--w) * 0.34); }
+  .ring-wrap.r2 { width: 58%; height: 58%; --label-r: calc(var(--w) * 0.235); }
+  .ring-wrap.r3 { width: 34%; height: 34%; --label-r: calc(var(--w) * 0.195); }
+
+  /* Rotating dial layer (tick marks + pointer) */
+  .dial {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    transition: transform 0.95s cubic-bezier(0.22, 1.18, 0.36, 1);
+    transform-origin: center;
+    transform: rotate(0deg);
+  }
+  .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .tick {
+    stroke: rgba(143,184,232,0.45);
+    stroke-width: 1;
+    fill: none;
+  }
+  .tick.major { stroke: rgba(232,237,244,0.85); stroke-width: 1.5; }
+  .dial-band {
+    fill: none;
+    stroke: rgba(143,184,232,0.22);
+    stroke-width: 1;
+  }
+  .dial-band.glow { stroke: rgba(143,184,232,0.6); filter: drop-shadow(0 0 4px rgba(143,184,232,0.4)); }
+  .pointer-mark {
+    fill: var(--silver-bright);
+    filter: drop-shadow(0 0 6px rgba(232,237,244,0.6));
+  }
+  .pointer-glow {
+    fill: rgba(143,184,232,0.4);
+    filter: blur(6px);
+  }
+
+  /* Labels — fixed at 4 cardinal positions per ring */
+  .label-layer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+  .label {
+    position: absolute;
+    top: 50%; left: 50%;
+    --a: 0deg;
+    --r: var(--label-r);
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a)));
+    background: rgba(10, 31, 68, 0.55);
+    border: 1px solid rgba(143,184,232,0.28);
+    color: rgba(200,209,220,0.78);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: background 0.35s, color 0.35s, border-color 0.35s, box-shadow 0.35s, transform 0.25s ease-out;
+    will-change: transform;
+  }
+  .label:active { transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))) scale(0.94); }
+  .label.active {
+    background: linear-gradient(180deg, rgba(143,184,232,0.28), rgba(143,184,232,0.12));
+    border-color: rgba(143,184,232,0.85);
+    color: var(--silver-bright);
+    box-shadow:
+      0 0 14px rgba(143,184,232,0.45),
+      inset 0 0 10px rgba(143,184,232,0.18);
+  }
+  .ring-wrap.r2 .label { font-size: 9.5px; padding: 4px 9px; letter-spacing: 0.14em; }
+  .ring-wrap.r3 .label { font-size: 7.5px; padding: 3px 7px; letter-spacing: 0.06em; }
+
+  /* === Progressive disclosure: one ring talks at a time === */
+  /* Default: hide all labels */
+  .ring-wrap .label { opacity: 0; pointer-events: none; }
+
+  /* ACTIVE ring — show all 4 options, oversized */
+  .ring-wrap.active .label {
+    opacity: 1;
+    pointer-events: auto;
+    font-size: 12px;
+    padding: 9px 16px;
+    letter-spacing: 0.18em;
+    background: rgba(10, 31, 68, 0.78);
+    border-color: rgba(143,184,232,0.5);
+    color: var(--silver-bright);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .ring-wrap.r2.active .label { font-size: 11px; padding: 7px 13px; letter-spacing: 0.16em; }
+  .ring-wrap.r3.active .label { font-size: 9.5px; padding: 6px 11px; letter-spacing: 0.12em; }
+
+  /* Subtle pulse on active ring's options to draw the eye */
+  .ring-wrap.active .label {
+    animation: labelBreathe 2.8s ease-in-out infinite;
+  }
+  @keyframes labelBreathe {
+    0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 0 0 rgba(143,184,232,0); }
+    50% { box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 0 4px rgba(143,184,232,0.08); }
+  }
+
+  /* DONE ring — only the chosen chip remains, smaller, tappable to edit */
+  .ring-wrap.done .label { opacity: 0; pointer-events: none; }
+  .ring-wrap.done .label.active {
+    opacity: 1;
+    pointer-events: auto;
+    background: linear-gradient(180deg, rgba(143,184,232,0.22), rgba(143,184,232,0.08));
+    border-color: rgba(143,184,232,0.7);
+    color: var(--silver-bright);
+    box-shadow:
+      0 0 10px rgba(143,184,232,0.35),
+      inset 0 0 6px rgba(143,184,232,0.12);
+    cursor: pointer;
+  }
+  .ring-wrap.done .dial { opacity: 0.7; }
+
+  /* FUTURE rings — dial visible but dim, no labels */
+  .ring-wrap.future .dial { opacity: 0.35; }
+  .ring-wrap.future .label { opacity: 0; pointer-events: none; }
+
+  /* Hub (center) */
+  .hub {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 13%; height: 13%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 30%, #4a73b8 0%, #1a3168 50%, #0a1f44 100%);
+    border: 1px solid rgba(232,237,244,0.45);
+    box-shadow:
+      inset 0 1px 3px rgba(232,237,244,0.4),
+      inset 0 -2px 6px rgba(0,0,0,0.6),
+      0 0 24px rgba(143,184,232,0.35);
+    display: grid;
+    place-items: center;
+    z-index: 6;
+    transition: box-shadow 0.6s, background 0.6s;
+  }
+  .hub::before {
+    content: "";
+    position: absolute; inset: 18%;
+    border-radius: 50%;
+    border: 1px solid rgba(143,184,232,0.35);
+  }
+  .hub-icon {
+    position: relative;
+    z-index: 1;
+    width: 38%;
+    color: var(--silver-bright);
+    opacity: 0.85;
+    transition: opacity 0.4s, transform 0.5s;
+  }
+
+  /* When unlocked: hub glows */
+  .vault-wrap.unlocked .hub {
+    background: radial-gradient(circle at 50% 30%, #f4f9ff 0%, #8FB8E8 30%, #2a4a8c 70%, #0a1f44 100%);
+    box-shadow:
+      inset 0 1px 3px rgba(232,237,244,0.7),
+      inset 0 -2px 6px rgba(0,0,0,0.5),
+      0 0 80px rgba(232,237,244,0.7),
+      0 0 160px rgba(143,184,232,0.5);
+  }
+  .vault-wrap.unlocked .hub-icon { opacity: 0; transform: scale(1.4); }
+
+  /* Light burst */
+  .light-burst {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(255,255,255,1) 0%,
+      rgba(232,237,244,0.95) 8%,
+      rgba(143,184,232,0.7) 18%,
+      rgba(143,184,232,0.25) 35%,
+      transparent 60%);
+    opacity: 0;
+    transform: scale(0.2);
+    transition: opacity 1.4s ease-out, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    mix-blend-mode: screen;
+    z-index: 7;
+  }
+  .vault-wrap.unlocked .light-burst {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+
+  /* Radiating rays */
+  .rays {
+    position: absolute; inset: -20%;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.6) rotate(0deg);
+    transition: opacity 1.6s ease-out, transform 8s linear;
+    mix-blend-mode: screen;
+    z-index: 5;
+  }
+  .vault-wrap.unlocked .rays {
+    opacity: 0.55;
+    transform: scale(1) rotate(60deg);
+  }
+
+  /* Reveal — bottle */
+  .reveal {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+    transition: opacity 0.9s 0.5s ease-out, transform 1.1s 0.4s cubic-bezier(0.2, 1.2, 0.36, 1);
+  }
+  .vault-wrap.unlocked .reveal { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .bottle {
+    width: 42%;
+    aspect-ratio: 1/2.2;
+    position: relative;
+    filter:
+      drop-shadow(0 0 26px rgba(143,184,232,0.55))
+      drop-shadow(0 14px 24px rgba(0,0,0,0.45));
+  }
+  .bottle svg { width: 100%; height: 100%; display: block; }
+
+  /* Dim dials when unlocked / locked-out */
+  .vault-wrap.unlocked .ring-wrap,
+  .vault-wrap.rejected .ring-wrap { opacity: 0.18; transition: opacity 1.2s; pointer-events: none; }
+  .ring-wrap { transition: opacity 0.5s; }
+
+  /* Locked overlay (rejection) */
+  .locked-overlay {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(212,154,120,0.22), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.7s;
+    z-index: 8;
+    display: grid; place-items: center;
+  }
+  .vault-wrap.rejected .locked-overlay { opacity: 1; pointer-events: auto; }
+  .locked-overlay .lock-icon {
+    width: 18%;
+    color: var(--silver-bright);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 14px rgba(212,154,120,0.6));
+  }
+
+  /* Result panel — below vault */
+  .result {
+    width: min(92vw, 480px);
+    text-align: center;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.7s 0.9s, transform 0.7s 0.9s;
+    pointer-events: none;
+  }
+  .vault-wrap.unlocked ~ .result,
+  .vault-wrap.rejected ~ .result {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .result .verdict {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 14px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .result .headline {
+    margin-top: 4px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: var(--silver-bright);
+    max-width: 340px;
+    text-wrap: pretty;
+  }
+  .result .headline em {
+    font-style: italic;
+    color: var(--blue);
+  }
+  .result .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(232,237,244,0.95), rgba(200,209,220,0.85));
+    color: var(--navy-deep);
+    border: 1px solid rgba(232,237,244,0.9);
+    padding: 14px 28px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow:
+      0 8px 22px rgba(0,0,0,0.45),
+      0 0 30px rgba(143,184,232,0.25),
+      inset 0 1px 0 rgba(255,255,255,0.7);
+    transition: transform 0.25s, box-shadow 0.25s;
+    text-decoration: none;
+  }
+  .result .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,0.5), 0 0 40px rgba(143,184,232,0.4), inset 0 1px 0 rgba(255,255,255,0.8); }
+  .result .cta:active { transform: translateY(0); }
+  .result .cta.ghost {
+    background: transparent;
+    color: var(--silver-bright);
+    border: 1px solid rgba(143,184,232,0.5);
+    box-shadow: none;
+  }
+  .result .cta.ghost:hover {
+    background: rgba(143,184,232,0.1);
+    border-color: rgba(143,184,232,0.85);
+  }
+  .result .arrow { width: 14px; height: 14px; }
+
+  /* Reset button after result */
+  .reset-link {
+    margin-top: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgba(200,209,220,0.55);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+  }
+  .reset-link:hover { color: var(--silver-bright); }
+
+  /* Hide prompt when settled */
+  .stage.settled .prompt { opacity: 0; pointer-events: none; }
+
+  /* Subtle wedge highlight under pointer (12 o'clock) on face */
+  .face-wedge {
+    position: absolute; left: 50%; top: 0;
+    width: 28px; height: 100%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(143,184,232,0.18) 0%, transparent 45%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Top fixed pointer notch on face (above ring 1) */
+  .top-notch {
+    position: absolute;
+    top: 18px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .top-notch svg { display: block; filter: drop-shadow(0 0 6px rgba(232,237,244,0.7)); }
+
+  /* Status text inside hub when locked / progress */
+  .hub-status {
+    position: absolute;
+    inset: 0;
+    display: grid; place-items: center;
+    color: var(--silver-bright);
+    font-family: 'Inter', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  .vault-wrap.unlocked .hub-icon,
+  .vault-wrap.unlocked .hub-status { opacity: 0; }
+
+  /* Hint chip */
+  .hint {
+    margin-top: -8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(200,209,220,0.45);
+    text-align: center;
+    transition: opacity 0.4s;
+  }
+  .stage.settled .hint { opacity: 0; }
+
+  @media (max-height: 700px) {
+    .wordmark .tagline { display: none; }
+    .stage { gap: 16px; padding-top: 90px; }
+    .prompt { min-height: 44px; }
+    .prompt .head { font-size: 18px; }
+    .result .headline { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wordmark">
+  <div class="name">NEXXUS</div>
+  <div class="rule"></div>
+  <div class="tagline">The Vault · Members Only</div>
+</div>
+
+<button class="sound-toggle" id="soundToggle" aria-label="Toggle sound">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="soundIcon" d="M11 5L6 9H2v6h4l5 4V5z M16 9.5a3.5 3.5 0 010 5 M19 6a7 7 0 010 12" />
+  </svg>
+</button>
+
+<main class="stage" id="stage">
+
+  <div class="prompt" id="prompt">
+    <div class="eyebrow">Step 1 of 3</div>
+    <div class="head" id="promptHead">Set your hair type</div>
+  </div>
+
+  <div class="vault-wrap" id="vault">
+    <div class="bezel"></div>
+    <div class="rivets" id="rivets"></div>
+    <div class="face">
+      <div class="face-wedge"></div>
+
+      <!-- Ring 1 -->
+      <div class="ring-wrap r1 active" data-ring="0">
+        <div class="dial" id="dial-0">
+          <svg class="dial-svg" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid meet">
+            <!-- outer band -->
+            <circle class="dial-band glow" cx="0" cy="0" r="92" />
+            <circle class="dial-band" cx="0" cy="0" r="78" />
+            <g id="ticks-0"></g>
+            <!-- pointer mark (12 o'clock) -->
+            <polygon class="pointer-glow" points="0,-92 -6,-78 6,-78" />
+            <polygon class="pointer-mark" points="0,-90 -3.5,-80 3.5,-80" />
+          </svg>
+        </div>
+        <div class="label-layer" id="labels-0"></div>
+      </div>
+
+      <!-- Ring 2 -->
+      <div class="ring-wrap r2 future" data-ring="1">
+        <div class="dial" id="dial-1">
+          <svg class="dial-svg" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid meet">
+            <circle class="dial-band glow" cx="0" cy="0" r="92" />
+            <circle class="dial-band" cx="0" cy="0" r="78" />
+            <g id="ticks-1"></g>
+            <polygon class="pointer-glow" points="0,-92 -6,-78 6,-78" />
+            <polygon class="pointer-mark" points="0,-90 -3.5,-80 3.5,-80" />
+          </svg>
+        </div>
+        <div class="label-layer" id="labels-1"></div>
+      </div>
+
+      <!-- Ring 3 -->
+      <div class="ring-wrap r3 future" data-ring="2">
+        <div class="dial" id="dial-2">
+          <svg class="dial-svg" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid meet">
+            <circle class="dial-band glow" cx="0" cy="0" r="90" />
+            <circle class="dial-band" cx="0" cy="0" r="72" />
+            <g id="ticks-2"></g>
+            <polygon class="pointer-glow" points="0,-90 -6,-76 6,-76" />
+            <polygon class="pointer-mark" points="0,-88 -3.5,-78 3.5,-78" />
+          </svg>
+        </div>
+        <div class="label-layer" id="labels-2"></div>
+      </div>
+
+      <!-- Hub -->
+      <div class="hub" id="hub">
+        <svg class="hub-icon" id="hubIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="10" rx="1.5" />
+          <path d="M8 11V8a4 4 0 018 0v3" />
+        </svg>
+        <div class="hub-status" id="hubStatus"></div>
+      </div>
+
+      <!-- Top fixed indicator notch -->
+      <div class="top-notch">
+        <svg width="14" height="18" viewBox="0 0 14 18" fill="none">
+          <path d="M7 18 L0 4 L14 4 Z" fill="#E8EDF4" />
+          <circle cx="7" cy="3" r="2.2" fill="#8FB8E8" />
+        </svg>
+      </div>
+
+      <!-- Light reveal -->
+      <div class="rays" id="rays">
+        <svg viewBox="-100 -100 200 200" width="100%" height="100%">
+          <defs>
+            <radialGradient id="rayFade" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#E8EDF4" stop-opacity="0.0" />
+              <stop offset="20%" stop-color="#E8EDF4" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#8FB8E8" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <g id="rayGroup"></g>
+        </svg>
+      </div>
+      <div class="light-burst"></div>
+
+      <!-- Reveal: bottle + claim copy floats above on result panel below -->
+      <div class="reveal" id="reveal">
+        <div class="bottle">
+          <svg viewBox="0 0 100 220" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="bg" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#3a5fa0" />
+                <stop offset="30%" stop-color="#8FB8E8" />
+                <stop offset="55%" stop-color="#E8EDF4" />
+                <stop offset="75%" stop-color="#8FB8E8" />
+                <stop offset="100%" stop-color="#2a4373" />
+              </linearGradient>
+              <linearGradient id="cap" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#1a3168" />
+                <stop offset="50%" stop-color="#4a73b8" />
+                <stop offset="100%" stop-color="#0a1f44" />
+              </linearGradient>
+              <linearGradient id="lbl" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#0a1f44" />
+                <stop offset="100%" stop-color="#1a3776" />
+              </linearGradient>
+            </defs>
+            <!-- cap -->
+            <rect x="32" y="2" width="36" height="28" rx="3" fill="url(#cap)" stroke="rgba(232,237,244,0.5)" stroke-width="0.5" />
+            <rect x="34" y="28" width="32" height="6" rx="1" fill="#0a1f44" />
+            <!-- neck -->
+            <rect x="38" y="34" width="24" height="14" fill="url(#bg)" />
+            <!-- body -->
+            <path d="M22 50 Q22 48 24 48 L76 48 Q78 48 78 50 L84 80 Q86 100 86 130 Q86 200 50 212 Q14 200 14 130 Q14 100 16 80 Z" fill="url(#bg)" stroke="rgba(232,237,244,0.4)" stroke-width="0.5" />
+            <!-- highlight -->
+            <path d="M28 60 Q24 100 28 180" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7" />
+            <!-- label rectangle -->
+            <rect x="22" y="92" width="56" height="74" rx="2" fill="url(#lbl)" stroke="rgba(232,237,244,0.55)" stroke-width="0.5" />
+            <text x="50" y="113" text-anchor="middle" fill="#E8EDF4" font-family="Inter,sans-serif" font-weight="200" font-size="9" letter-spacing="3">NEXXUS</text>
+            <line x1="32" y1="120" x2="68" y2="120" stroke="#8FB8E8" stroke-width="0.4" opacity="0.6" />
+            <text x="50" y="138" text-anchor="middle" fill="#8FB8E8" font-family="Cormorant Garamond,serif" font-style="italic" font-size="9" id="bottleName">Serum</text>
+            <text x="50" y="152" text-anchor="middle" fill="rgba(232,237,244,0.6)" font-family="Inter,sans-serif" font-weight="300" font-size="4.5" letter-spacing="1.5">PROFESSIONAL · TRIAL</text>
+            <text x="50" y="162" text-anchor="middle" fill="rgba(143,184,232,0.55)" font-family="Inter,sans-serif" font-weight="300" font-size="3.5" letter-spacing="1.2">30 ML · 1.0 FL OZ</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Rejection overlay -->
+      <div class="locked-overlay">
+        <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4.5" y="10.5" width="15" height="11" rx="1.5" />
+          <path d="M8 10.5V7a4 4 0 018 0v3.5" />
+          <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="hint" id="hint">Tap an option to dial it in</div>
+
+  <div class="result" id="result"></div>
+
+</main>
+
+<script>
+(() => {
+  // --- Config ---
+  const RINGS = [
+    {
+      id: 'hair',
+      title: 'Set your hair type',
+      eyebrow: 'Step 1 of 3',
+      options: ['Straight', 'Wavy', 'Curly', 'Coily'],
+      offsetDeg: 0,
+    },
+    {
+      id: 'concern',
+      title: 'What needs attention?',
+      eyebrow: 'Step 2 of 3',
+      options: ['Damage', 'Frizz', 'Thinning', 'Colour'],
+      offsetDeg: 45,   // diagonal slots — interlocks with outer & inner rings
+    },
+    {
+      id: 'salon',
+      title: 'How often do you visit a salon?',
+      eyebrow: 'Step 3 of 3',
+      options: ['Monthly', 'Often', 'Rarely', 'Never'],
+      offsetDeg: 0,
+    },
+  ];
+
+  // Serum matched primarily on concern
+  const SERUM = {
+    Damage:   'Replenishing Therapy Serum',
+    Frizz:    'Smooth Define Serum',
+    Thinning: 'Volume Boost Serum',
+    Colour:   'Colour Assure Serum',
+  };
+
+  // --- State ---
+  const state = {
+    selections: [null, null, null],  // index 0..3 per ring
+    activeRing: 0,
+    rotations: [0, 0, 0],            // degrees; can accumulate beyond 360
+    settled: false,                  // result shown
+    soundOn: false,
+  };
+
+  // --- DOM refs ---
+  const vault = document.getElementById('vault');
+  const stage = document.getElementById('stage');
+  const prompt = document.getElementById('prompt');
+  const promptHead = document.getElementById('promptHead');
+  const promptEyebrow = prompt.querySelector('.eyebrow');
+  const hubStatus = document.getElementById('hubStatus');
+  const result = document.getElementById('result');
+  const hintEl = document.getElementById('hint');
+  const soundToggle = document.getElementById('soundToggle');
+
+  // --- Build ring tick marks ---
+  RINGS.forEach((_, ringIdx) => {
+    const ticksGroup = document.getElementById('ticks-' + ringIdx);
+    const tickOuterR = ringIdx === 2 ? 90 : 92;
+    const tickInnerMajor = ringIdx === 2 ? 80 : 82;
+    const tickInnerMinor = ringIdx === 2 ? 85 : 87;
+    // 36 ticks (every 10°)
+    for (let i = 0; i < 36; i++) {
+      const a = i * 10;
+      const major = (i % 9) === 0; // every 90° major
+      const inner = major ? tickInnerMajor : tickInnerMinor;
+      const x1 = Math.sin(a * Math.PI / 180) * tickOuterR;
+      const y1 = -Math.cos(a * Math.PI / 180) * tickOuterR;
+      const x2 = Math.sin(a * Math.PI / 180) * inner;
+      const y2 = -Math.cos(a * Math.PI / 180) * inner;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('class', 'tick' + (major ? ' major' : ''));
+      ticksGroup.appendChild(line);
+    }
+  });
+
+  // --- Build labels per ring ---
+  RINGS.forEach((ring, ringIdx) => {
+    const layer = document.getElementById('labels-' + ringIdx);
+    ring.options.forEach((opt, optIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'label';
+      btn.textContent = opt;
+      const angle = (ring.offsetDeg || 0) + optIdx * 90;
+      btn.style.setProperty('--a', angle + 'deg');
+      btn.dataset.ring = ringIdx;
+      btn.dataset.opt = optIdx;
+      btn.setAttribute('aria-label', ring.id + ' ' + opt);
+      btn.addEventListener('click', onLabelClick);
+      layer.appendChild(btn);
+    });
+  });
+
+  // --- Build rivets around bezel ---
+  const rivetsEl = document.getElementById('rivets');
+  const RIVET_COUNT = 16;
+  for (let i = 0; i < RIVET_COUNT; i++) {
+    const a = (360 / RIVET_COUNT) * i;
+    const div = document.createElement('div');
+    div.className = 'rivet';
+    div.style.transform = `rotate(${a}deg) translateY(calc(-1 * var(--w) * 0.46))`;
+    rivetsEl.appendChild(div);
+  }
+
+  // --- Build rays ---
+  const rayGroup = document.getElementById('rayGroup');
+  const RAY_COUNT = 24;
+  for (let i = 0; i < RAY_COUNT; i++) {
+    const a = (360 / RAY_COUNT) * i;
+    const ray = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    ray.setAttribute('d', 'M0,0 L-1.5,-200 L1.5,-200 Z');
+    ray.setAttribute('fill', 'url(#rayFade)');
+    ray.setAttribute('transform', `rotate(${a})`);
+    rayGroup.appendChild(ray);
+  }
+
+  // --- Sound (WebAudio) ---
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playTick(steps = 1) {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < steps; i++) {
+      const t = t0 + i * 0.06;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1200 + Math.random() * 200, t);
+      o.frequency.exponentialRampToValueAtTime(400, t + 0.04);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.06);
+    }
+  }
+  function playChime() {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const freqs = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+    freqs.forEach((f, i) => {
+      const t = t0 + i * 0.08;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 1.8);
+    });
+    // mechanical clunk under it
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(120, t0);
+    o2.frequency.exponentialRampToValueAtTime(60, t0 + 0.2);
+    g2.gain.setValueAtTime(0.0001, t0);
+    g2.gain.exponentialRampToValueAtTime(0.25, t0 + 0.01);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+    o2.connect(g2); g2.connect(ctx.destination);
+    o2.start(t0); o2.stop(t0 + 0.4);
+  }
+  function playThud() {
+    if (!state.soundOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(180, t0);
+    o.frequency.exponentialRampToValueAtTime(50, t0 + 0.4);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + 0.6);
+  }
+
+  soundToggle.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    soundToggle.classList.toggle('on', state.soundOn);
+    if (state.soundOn) { ensureAudio(); playTick(1); }
+    updateSoundIcon();
+  });
+  function updateSoundIcon() {
+    const path = document.getElementById('soundIcon');
+    if (state.soundOn) {
+      path.setAttribute('d', 'M11 5L6 9H2v6h4l5 4V5z M16 9.5a3.5 3.5 0 010 5 M19 6a7 7 0 010 12');
+    } else {
+      path.setAttribute('d', 'M11 5L6 9H2v6h4l5 4V5z M16 9l6 6 M22 9l-6 6');
+    }
+  }
+  updateSoundIcon();
+
+  // --- Interaction ---
+  function onLabelClick(e) {
+    if (state.settled) return;
+    const ringIdx = +e.currentTarget.dataset.ring;
+    const optIdx = +e.currentTarget.dataset.opt;
+    // Future rings: ignore
+    if (ringIdx > state.activeRing) return;
+    // DONE ring — user wants to edit. Jump back to that ring.
+    if (ringIdx < state.activeRing) {
+      state.activeRing = ringIdx;
+      // Clear later selections so the flow restarts cleanly from here
+      for (let i = ringIdx + 1; i < state.selections.length; i++) {
+        state.selections[i] = null;
+        document.getElementById('dial-' + i).style.transform = 'rotate(0deg)';
+        state.rotations[i] = 0;
+        const lyr = document.getElementById('labels-' + i);
+        [...lyr.children].forEach(el => el.classList.remove('active'));
+      }
+      updateRingStates();
+      updatePrompt();
+      playTick(1);
+      return;
+    }
+    selectOption(ringIdx, optIdx);
+  }
+
+  function updateRingStates() {
+    document.querySelectorAll('.ring-wrap').forEach(rw => {
+      const ri = +rw.dataset.ring;
+      rw.classList.remove('active', 'done', 'future');
+      if (ri === state.activeRing) rw.classList.add('active');
+      else if (ri < state.activeRing) rw.classList.add('done');
+      else rw.classList.add('future');
+    });
+  }
+
+  function selectOption(ringIdx, optIdx) {
+    const prev = state.selections[ringIdx];
+    state.selections[ringIdx] = optIdx;
+
+    // Compute new rotation — pointer-mark on dial rotates to point at the selected label.
+    // Shortest-path so the dial doesn't unwind through 270° unnecessarily.
+    const offset = RINGS[ringIdx].offsetDeg || 0;
+    const base = offset + 90 * optIdx;
+    const cur = state.rotations[ringIdx];
+    const k = Math.round((cur - base) / 360);
+    const target = base + k * 360;
+    state.rotations[ringIdx] = target;
+
+    // Apply rotation
+    const dial = document.getElementById('dial-' + ringIdx);
+    dial.style.transform = `rotate(${target}deg)`;
+
+    // Update label highlights
+    const layer = document.getElementById('labels-' + ringIdx);
+    [...layer.children].forEach((el, i) => {
+      el.classList.toggle('active', i === optIdx);
+    });
+
+    // Sound — multiple ticks for spinning feel
+    const dist = prev === null ? optIdx + 1 : Math.abs(optIdx - prev);
+    playTick(Math.max(2, Math.min(4, dist + 1)));
+
+    // Advance active ring if this was the active one and we haven't picked it yet (or always re-evaluate)
+    advance();
+  }
+
+  function advance() {
+    // Active ring is the first un-set ring
+    const nextUnset = state.selections.findIndex(s => s === null);
+    if (nextUnset === -1) {
+      // All set → evaluate
+      state.activeRing = 3;
+      updateRingStates();
+      updatePrompt();
+      setTimeout(evaluate, 750);
+      return;
+    }
+    state.activeRing = nextUnset;
+    updateRingStates();
+    updatePrompt();
+  }
+
+  function updatePrompt() {
+    if (state.activeRing >= RINGS.length) {
+      promptEyebrow.textContent = 'Verifying';
+      promptHead.textContent = 'Checking your credentials…';
+      hubStatus.textContent = '— · — · —';
+      return;
+    }
+    const ring = RINGS[state.activeRing];
+    promptEyebrow.textContent = ring.eyebrow;
+    promptHead.textContent = ring.title;
+
+    // Hub status: dots showing progress
+    const dots = state.selections.map(s => s === null ? '·' : '●');
+    hubStatus.textContent = dots.join(' ');
+  }
+  updatePrompt();
+
+  // --- Evaluate result ---
+  function evaluate() {
+    const [hair, concern, salon] = state.selections;
+    const qualifies = RINGS[2].options[salon] !== 'Never';
+    state.settled = true;
+    stage.classList.add('settled');
+
+    if (qualifies) {
+      runUnlockSequence(hair, concern);
+    } else {
+      runRejectionSequence();
+    }
+  }
+
+  function runUnlockSequence(hairIdx, concernIdx) {
+    // Spin all dials a little for drama, then unlock
+    [0, 1, 2].forEach((ri, i) => {
+      setTimeout(() => playTick(2), i * 120);
+      // tiny celebratory micro-rotation
+      const dial = document.getElementById('dial-' + ri);
+      const cur = state.rotations[ri];
+      dial.style.transform = `rotate(${cur - 8}deg)`;
+      setTimeout(() => { dial.style.transform = `rotate(${cur}deg)`; }, 280);
+    });
+
+    setTimeout(() => {
+      vault.classList.add('unlocked');
+      playChime();
+
+      const concernName = RINGS[1].options[concernIdx];
+      const serumName = SERUM[concernName] || 'Signature Serum';
+      const hairName = RINGS[0].options[hairIdx];
+
+      document.getElementById('bottleName').textContent = serumName.split(' ').slice(0, 2).join(' ');
+
+      result.innerHTML = `
+        <div class="verdict">You're in</div>
+        <div class="headline">Your <em>${serumName}</em> trial is waiting — formulated for ${hairName.toLowerCase()} hair.</div>
+        <a class="cta" href="#claim" id="claimBtn">
+          Claim Sample
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14 M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <button class="reset-link" id="resetBtn">Reset the vault</button>
+      `;
+      document.getElementById('resetBtn').addEventListener('click', reset);
+      document.getElementById('claimBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        const btn = e.currentTarget;
+        btn.style.transform = 'translateY(-1px) scale(0.96)';
+        setTimeout(() => { btn.style.transform = ''; }, 200);
+      });
+    }, 420);
+  }
+
+  function runRejectionSequence() {
+    playThud();
+    vault.classList.add('shaking');
+    setTimeout(() => vault.classList.remove('shaking'), 700);
+    setTimeout(() => {
+      vault.classList.add('rejected');
+      result.innerHTML = `
+        <div class="verdict" style="color: var(--warn)">Not this time</div>
+        <div class="headline">The vault stays closed — but the salon experience awaits you.</div>
+        <a class="cta ghost" href="https://www.nexxus.in" target="_blank" rel="noopener" id="visitBtn">
+          Visit Nexxus.in
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7 M9 7h8v8" />
+          </svg>
+        </a>
+        <button class="reset-link" id="resetBtn">Try again</button>
+      `;
+      document.getElementById('resetBtn').addEventListener('click', reset);
+    }, 800);
+  }
+
+  function reset() {
+    state.selections = [null, null, null];
+    state.activeRing = 0;
+    state.rotations = [0, 0, 0];
+    state.settled = false;
+    vault.classList.remove('unlocked', 'rejected', 'shaking');
+    stage.classList.remove('settled');
+    for (let i = 0; i < 3; i++) {
+      document.getElementById('dial-' + i).style.transform = 'rotate(0deg)';
+      const layer = document.getElementById('labels-' + i);
+      [...layer.children].forEach(el => el.classList.remove('active'));
+    }
+    result.innerHTML = '';
+    updateRingStates();
+    updatePrompt();
+  }
+
+  // Prevent overscroll on touch
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1) return;
+    e.preventDefault();
+  }, { passive: false });
+
+})();
+</script>
+
+</body>
+</html>
